@@ -34,4 +34,18 @@ describe('Funcionalidade: Cadastro no Hub de Leitura', () => {
         cy.url().should('include', 'dashboard')
         cy.get('#user-name').should('contain', name)
     });
+
+    it('Deve preencher cadastro com sucesso - Usando comando customizado', () => {
+        let name = faker.person.fullName()
+        let email = faker.internet.email()
+        cy.singin(
+            name,
+            email,
+            '33999999999',
+            'Teste*123',
+            'Teste*123'
+        )
+        cy.url().should('include', 'dashboard')
+        cy.get('#user-name').should('contain', name)
+    })
 });
