@@ -8,7 +8,7 @@ describe('Funcionalidade: Catálogo de livros', () => {
         cy.visit('catalog.html')
     });
 
-    it.skip('Deve clicar no botão Adicionar à cesta', () => {
+    it('Deve clicar no botão Adicionar à cesta', () => {
         cy.get(':nth-child(1) > .card > .card-body > .mt-auto > .d-grid > .btn-primary').click()
         cy.get('#cart-count').should('contain', 1)
     });
@@ -29,13 +29,19 @@ describe('Funcionalidade: Catálogo de livros', () => {
     });
 
     it('Deve clicar no terceiro botão Adicionar à cesta', () => {
-        cy.get('.btn-primary').eq(2).click()
-        cy.get('#global-alert-container').should('contain', 'A Divina Comédia')
+        cy.get('.btn-primary').eq(2).parents('.card').find('.card-title').invoke('text').then((title) => {
+            const bookTitle = title.trim()
+            cy.get('.btn-primary').eq(2).click()
+            cy.get('#global-alert-container').should('contain', bookTitle)
+        })
     });
 
     it('Deve clicar no quinto botão Adicionar à cesta', () => {
-        cy.get('.btn-primary').eq(4).click()
-        cy.get('#global-alert-container').should('contain', 'A Metamorfose')
+        cy.get('.btn-primary').eq(4).parents('.card').find('.card-title').invoke('text').then((title) => {
+            const bookTitle = title.trim()
+            cy.get('.btn-primary').eq(4).click()
+            cy.get('#global-alert-container').should('contain', bookTitle)
+        })
     });
 
     it('Deve clicar no nome do livro e direcionar para a tela do livro', () => {
