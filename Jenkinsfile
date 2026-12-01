@@ -5,35 +5,43 @@ pipeline {
     stages {
         stage('Clone Repository') {
             steps {
-                bat 'rm -rf hub-de-leitura-integrado2 || true'
-                git branch: 'main', url: 'https://github.com/carlosdeodoro/hub-de-leitura-integrado2.git'
+                bat ''' 
+                    if exist hub-de-leitura-integrado2 rmdir /s /q hub-de-leitura-integrado2
+                    git clone https://github.com/carlosdeodoro/hub-de-leitura-integrado2.git
+                '''
             }
         }
         stage('Install Dependencies') {
             steps {
                dir('hub-de-leitura-integrado2') {
-                    bat 'npm install'
-                    bat 'nohup npm start &'
+                    bat '''
+                        call npm install
+                        start /B npm start
+                    '''
                 }
             }
         }
         stage('Clone Repository test') {
             steps {
-                bat 'rm -rf hub-leitura-teste-ui || true'
-                git branch: 'main', url: 'https://github.com/carlosdeodoro/hub-leitura-teste-ui.git'
+                bat ''' 
+                    if exist hub-leitura-teste-ui rmdir /s /q hub-leitura-teste-ui
+                    git clone https://github.com/carlosdeodoro/hub-leitura-teste-ui.git
+                '''
             }
         }
         stage('Install Dependencies test') {
             steps {
                 dir('hub-leitura-teste-ui') {
-                    bat 'npm install'
+                    bat '''
+                        call npm install
+                    '''
                 }
             }
         }
         stage('Run Tests') {
             steps {
                 dir('hub-leitura-teste-ui') {
-                    bat 'npm test'
+                    bat 'call npm test'
                 }
             }
         }
@@ -41,7 +49,11 @@ pipeline {
 
     post { 
         always {
-            bat 'pkill -f node || true'
+            dir('hub-de-leitura-teste-ui2') {
+                archiveArtifacts artifacts: 'cypress/screenshots/**/*.*,cypress/videos/**/*.*', allowEmptyArchive: true
+                allure includeProperties: false, jdk: '', results: [[ path: 'allure-report']]
+            }
+            bat 'taskkill /F /IM node.exe || exit 0'
         }
     }
 }
